@@ -67,5 +67,9 @@ jobs:
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
+          - name: Snyk
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
           snyk test --file=requirements.txt --package-manager=pip --severity-threshold=high
           snyk code test --severity-threshold=high
