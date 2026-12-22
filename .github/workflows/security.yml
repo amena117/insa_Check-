@@ -24,7 +24,7 @@ jobs:
 
       - name: Test custom rules
         run: |
-          if compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null; then
+          if [ -d rules ] && (compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null); then
             semgrep --test --config rules/ rules/
           else
             echo "No custom rules found in rules/; skipping semgrep --test."
@@ -34,7 +34,11 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          semgrep scan --config rules/ --config p/python --config p/javascript \
+          CONFIGS=(--config p/python --config p/javascript)
+          if [ -d rules ] && (compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null); then
+            CONFIGS+=(--config rules/)
+          fi
+          semgrep scan "${CONFIGS[@]}" \
             --error --metrics=off ${BASE:+--baseline-commit $BASE} app/ static/
 
       - name: Bandit (high only)
@@ -64,10 +68,6 @@ jobs:
       - name: Install dependencies and Snyk CLI
         run: pip install -r requirements.txt && npm install -g snyk
       - name: Snyk
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: |
-          - name: Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
