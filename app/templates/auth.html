@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<h1>{{ mode }}</h1>
+<form method="post" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Username <input name="username" required autocomplete="username"></label>
+<label>Password <input name="password" type="password" required></label>
+<button>{{ mode }}</button></form>
+<p>{% if mode == "Log in" %}<a href="{{ url_for('auth.signup') }}">Create an account</a>
+{% else %}<a href="{{ url_for('auth.login') }}">Log in instead</a>{% endif %}</p>
+{% endblock %}

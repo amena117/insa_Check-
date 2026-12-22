@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block content %}
+<h1>Your notes</h1><p>{{ total }} saved. <a href="{{ url_for('dashboard.help_file') }}">Help</a></p>
+<form method="post" action="{{ url_for('dashboard.add_note') }}" class="stack"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Title <input name="title" maxlength="100" required></label>
+<label>Note <textarea name="body" rows="4" required></textarea></label>
+<button>Save note</button></form>
+<form method="get" class="search"><input name="q" value="{{ q }}" placeholder="Search titles" aria-label="Search titles"><button>Search</button></form>
+{% for n in notes %}<article><h2>{{ n.title }}</h2><p>{{ n.body }}</p><small>{{ n.created }} UTC</small></article>
+{% else %}<p>No notes found. Save one above.</p>{% endfor %}
+{% endblock %}

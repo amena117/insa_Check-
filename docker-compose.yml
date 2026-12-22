@@ -1,0 +1,8 @@
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]   # localhost only: this app is deliberately vulnerable
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+    volumes: ["data:/srv/instance"]
+volumes: {data: {}}

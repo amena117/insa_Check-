@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgernote</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><strong>Ledgernote</strong>
+{% if session.user_id %}<form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<span>{{ session.username }}</span> <button>Log out</button></form>{% endif %}</header>
+<main>{% for m in get_flashed_messages() %}<p class="flash" role="status">{{ m }}</p>{% endfor %}
+{% block content %}{% endblock %}</main></body></html>
