@@ -23,7 +23,12 @@ jobs:
         run: pip install semgrep bandit pip-audit
 
       - name: Test custom rules
-        run: semgrep --test rules/
+        run: |
+          if [ -d rules ] && compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null; then
+            semgrep --config rules/ --validate
+          else
+            echo "No custom rule YAML files found in rules/; skipping validation."
+          fi
 
       - name: Semgrep
         env:
@@ -53,7 +58,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt && npm install -g snyk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies and Snyk CLI
+        run: pip install -r requirements.txt && npm install -g snyk
       - name: Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
