@@ -23,29 +23,14 @@ jobs:
         run: pip install semgrep bandit pip-audit
 
       - name: Test custom rules
-        run: |
-          if [ -d rules ] && (compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null); then
-            semgrep --test --config rules/ rules/
-          else
-            echo "No custom rules found in rules/; skipping semgrep --test."
-          fi
+        run: semgrep --test rules/
 
       - name: Semgrep
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          CONFIGS=(--config p/python --config p/javascript)
-          if [ -d rules ] && (compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null); then
-            CONFIGS+=(--config rules/)
-          fi
-
-          TARGETS=()
-          for dir in app/ app/static/ static/; do
-            [ -d "$dir" ] && TARGETS+=("$dir")
-          done
-
-          semgrep scan "${CONFIGS[@]}" \
-            --error --metrics=off ${BASE:+--baseline-commit $BASE} "${TARGETS[@]}"
+          semgrep scan --config rules/ --config p/python --config p/javascript \
+            --error --metrics=off ${BASE:+--baseline-commit $BASE} app/ static/
 
       - name: Bandit (high only)
         if: ${{ !cancelled() }}
@@ -68,11 +53,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Install dependencies and Snyk CLI
-        run: pip install -r requirements.txt && npm install -g snyk
+      - run: pip install -r requirements.txt && npm install -g snyk
       - name: Snyk
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
