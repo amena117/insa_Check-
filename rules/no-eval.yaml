@@ -1,0 +1,6 @@
+rules:
+  - id: disallow-eval
+    pattern: eval(...)
+    message: Avoid using eval() due to code injection risks.
+    languages: [python]
+    severity: ERROR

@@ -24,10 +24,10 @@ jobs:
 
       - name: Test custom rules
         run: |
-          if [ -d rules ] && compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null; then
-            semgrep --config rules/ --validate
+          if compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null; then
+            semgrep --test --config rules/ rules/
           else
-            echo "No custom rule YAML files found in rules/; skipping validation."
+            echo "No custom rules found in rules/; skipping semgrep --test."
           fi
 
       - name: Semgrep
