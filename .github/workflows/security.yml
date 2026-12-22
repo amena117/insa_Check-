@@ -38,8 +38,14 @@ jobs:
           if [ -d rules ] && (compgen -G "rules/*.yaml" > /dev/null || compgen -G "rules/*.yml" > /dev/null); then
             CONFIGS+=(--config rules/)
           fi
+
+          TARGETS=()
+          for dir in app/ app/static/ static/; do
+            [ -d "$dir" ] && TARGETS+=("$dir")
+          done
+
           semgrep scan "${CONFIGS[@]}" \
-            --error --metrics=off ${BASE:+--baseline-commit $BASE} app/ static/
+            --error --metrics=off ${BASE:+--baseline-commit $BASE} "${TARGETS[@]}"
 
       - name: Bandit (high only)
         if: ${{ !cancelled() }}
